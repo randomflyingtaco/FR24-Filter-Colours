@@ -33,6 +33,13 @@
       },
       "description": "Toggle the radar extender"
     },
+    "toggle-uncaught-markers": {
+      "suggested_key": {
+        "default": "Alt+2",
+        "mac": "Alt+2"
+      },
+      "description": "Toggle the marker dots for uncaught planes"
+    },
     "toggle-airport-markers": {
       "suggested_key": {
         "default": "Alt+3",

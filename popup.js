@@ -4,6 +4,11 @@ let groups        = [];
 let filters       = [];
 let assignments   = {};
 let claimedAirports = [];
+let caughtRegsCount = 0;
+let caughtRegsImportedAt = 0;
+let uncaughtRegsCount = 0;
+let uncaughtRegsImportedAt = 0;
+let uncaughtDataSource = null;
 
 // sync per-item quota is ~8KB; surface a silent quota/write failure instead of losing config quietly.
 function syncSet(obj) {
@@ -22,22 +27,30 @@ function setToggleUI(enabled) {
 
 async function load() {
   const [sync, local] = await Promise.all([
-    chrome.storage.sync.get(['groups', 'assignments', 'showAllAirports', 'hideEmptyAirportDots', 'defaultAirportColor', 'extensionEnabled', 'doubleRadius', 'claimedAirports', 'maptrackUrl', 'maptrackUser', 'maptrackPass']),
-    chrome.storage.local.get(['fr24Filters']),
+    chrome.storage.sync.get(['groups', 'assignments', 'showAllAirports', 'hideEmptyAirportDots', 'defaultAirportColor', 'extensionEnabled', 'doubleRadius', 'claimedAirports', 'maptrackUrl', 'maptrackUser', 'maptrackPass', 'highlightNewRegs', 'newRegColor', 'lastRegColor']),
+    chrome.storage.local.get(['fr24Filters', 'caughtRegsCount', 'caughtRegsImportedAt', 'uncaughtRegsCount', 'uncaughtRegsImportedAt']),
   ]);
-  filters         = local.fr24Filters    || [];
-  assignments     = sync.assignments     || {};
-  groups          = sync.groups          || [];
-  claimedAirports = sync.claimedAirports || [];
+  filters              = local.fr24Filters          || [];
+  assignments          = sync.assignments           || {};
+  groups               = sync.groups                || [];
+  claimedAirports      = sync.claimedAirports        || [];
+  caughtRegsCount      = local.caughtRegsCount       || 0;
+  caughtRegsImportedAt = local.caughtRegsImportedAt  || 0;
+  uncaughtRegsCount      = local.uncaughtRegsCount       || 0;
+  uncaughtRegsImportedAt = local.uncaughtRegsImportedAt  || 0;
   document.getElementById('showAllAirports').checked      = sync.showAllAirports      || false;
   document.getElementById('hideEmptyAirportDots').checked = sync.hideEmptyAirportDots || false;
   document.getElementById('defaultAirportColor').value    = sync.defaultAirportColor  || '#ff3b3b';
   document.getElementById('doubleRadius').checked         = sync.doubleRadius         || false;
+  document.getElementById('highlightNewRegs').checked     = sync.highlightNewRegs     || false;
+  document.getElementById('newRegColor').value            = sync.newRegColor          || '#22c55e';
+  document.getElementById('lastRegColor').value           = sync.lastRegColor           || '#FF8800';
   setToggleUI(sync.extensionEnabled !== false);
   document.getElementById('maptrackUrl').value  = sync.maptrackUrl  || '';
   document.getElementById('maptrackUser').value = sync.maptrackUser || '';
   document.getElementById('maptrackPass').value = sync.maptrackPass || '';
   checkMapTrackConnection(sync.maptrackUrl || '', sync.maptrackUser || '', sync.maptrackPass || '');
+  renderSkycardsStatus();
   render();
 }
 
@@ -105,6 +118,11 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'sync' || !('highlightNewRegs' in changes)) return;
+  document.getElementById('highlightNewRegs').checked = !!changes.highlightNewRegs.newValue;
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== 'sync' || !('showAllAirports' in changes)) return;
   document.getElementById('showAllAirports').checked = !!changes.showAllAirports.newValue;
 });
@@ -118,6 +136,72 @@ function render() {
   renderFilters();
   renderClaimed();
 }
+
+function renderSkycardsStatus() {
+  const el1 = document.getElementById('skycardsStatus');
+  if (caughtRegsCount) {
+    const dateSuffix = caughtRegsImportedAt ? ` (${new Date(caughtRegsImportedAt).toLocaleDateString()})` : '';
+    el1.textContent = `${caughtRegsCount.toLocaleString()} registrations caught${dateSuffix}`;
+    el1.style.color = '#16a34a';
+  } else {
+    el1.textContent = 'No data imported yet.';
+    el1.style.color = '#888';
+  }
+
+function importSkycardsUserFile(file) {
+  uncaughtDataSource = 'user';
+  const el = document.getElementById('skycardsStatus');
+  const reader = new FileReader();
+  reader.onload = () => {
+    let regs;
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.uniqueRegs)) throw new Error('missing uniqueRegs');
+      regs = [...new Set(
+        data.uniqueRegs.map(r => (r.reg || '').trim().toUpperCase()).filter(Boolean)
+      )];
+    } catch (e) {
+      el.textContent = 'Import failed — not a valid Skycards export.';
+      el.style.color = '#ef4444';
+      return;
+    }
+    caughtRegsCount      = regs.length;
+    caughtRegsImportedAt = Date.now();
+    chrome.storage.local.set({
+      caughtRegs: regs,
+      caughtRegsCount,
+      caughtRegsImportedAt,
+    }, () => {
+      if (chrome.runtime.lastError) {
+        el.textContent = 'Import failed to save: ' + chrome.runtime.lastError.message;
+        el.style.color = '#ef4444';
+        return;
+      }
+      renderSkycardsStatus();
+    });
+  };
+  reader.onerror = () => {
+    el.textContent = 'Could not read file.';
+    el.style.color = '#ef4444';
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById('importSkycardsUser').addEventListener('click', () => {
+  const file = document.getElementById('importSkycardsUserFile').files[0];
+  if (!file) return;
+  importSkycardsUserFile(file);
+});
+
+document.getElementById('highlightNewRegs').addEventListener('change', e => {
+  syncSet({ highlightNewRegs: e.target.checked });
+});
+document.getElementById('newRegColor').addEventListener('input', e => {
+  syncSet({ newRegColor: e.target.value });
+});
+document.getElementById('lastRegColor').addEventListener('input', e => {
+  syncSet({ lastRegColor: e.target.value });
+});
 
 function renderClaimed() {
   const list = document.getElementById('claimedList');
@@ -292,6 +376,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.fr24Filters) {
     filters = changes.fr24Filters.newValue || [];
     renderFilters();
+  }
+  if (area === 'local' && changes.caughtRegsCount) {
+    caughtRegsCount = changes.caughtRegsCount.newValue || 0;
+    renderSkycardsStatus();
   }
 });
 

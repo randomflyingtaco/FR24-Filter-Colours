@@ -89,6 +89,25 @@
   <div id="claimedList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;"></div>
   <button id="clearClaims" style="display:none;width:100%;padding:3px 8px;margin-bottom:4px;border:1px solid #fca5a5;border-radius:4px;background:none;cursor:pointer;font:inherit;color:#dc2626;font-size:12px;">Clear all claimed airports</button>
 
+  <h3>New Registrations (Skycards)</h3>
+  <div style="display:flex;gap:6px;margin-bottom:6px;">
+    <input type="file" id="importSkycardsUserFile" accept="application/json" style="flex:1;min-width:0;font-size:11px;">
+    <button id="importSkycardsUser" style="padding:3px 10px;border:1px solid #ccc;border-radius:4px;background:none;cursor:pointer;font:inherit;flex-shrink:0;">Import User JSON</button>
+  </div>
+  <p id="skycardsStatus" style="font-size:11px;color:#888;margin:0 0 6px;">No data imported yet.</p>
+  <div class="airport-setting">
+    <input type="checkbox" id="highlightNewRegs">
+    <label for="highlightNewRegs">Highlight aircraft with uncaught registrations (Alt+2) </label>
+  </div>
+  <div class="airport-setting">
+    <input type="color" id="newRegColor" value="#22c55e">
+    <label for="newRegColor">Uncaught registration color</label>
+  </div>
+  <div class="airport-setting">
+    <input type="color" id="lastRegColor" value="#FF8800">
+    <label for="lastRegColor">Last in fleet registration color</label>
+  </div>
+
   <h3>Filter Airport Dots</h3>
   <div class="airport-setting">
     <input type="checkbox" id="showAllAirports">

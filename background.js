@@ -37,6 +37,20 @@ chrome.commands.onCommand.addListener(command => {
   if (command === 'toggle-double-radius') toggleDoubleRadius();
 });
 
+function toggleHighlightNewRegs() {
+  chrome.storage.sync.get({ highlightNewRegs: false }, ({ highlightNewRegs }) => {
+    chrome.storage.sync.set({ highlightNewRegs: !highlightNewRegs }, () => {
+      if (chrome.runtime.lastError) {
+        console.warn('[FR24FC] failed to toggle highlightNewRegs:', chrome.runtime.lastError.message);
+      }
+    });
+  });
+}
+
+chrome.commands.onCommand.addListener(command => {
+  if (command === 'toggle-uncaught-markers') toggleHighlightNewRegs();
+});
+
 function toggleAirportMarkers() {
   chrome.storage.sync.get({ showAllAirports: false }, ({ showAllAirports }) => {
     chrome.storage.sync.set({ showAllAirports: !showAllAirports }, () => {
