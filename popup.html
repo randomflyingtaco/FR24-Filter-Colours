@@ -77,24 +77,10 @@
 
 <!-- Airports tab -->
 <div id="tab-airports" style="display:none;">
-  <h3>Filter Airport Dots</h3>
-  <div class="airport-setting">
-    <input type="checkbox" id="showAllAirports">
-    <label for="showAllAirports">Show all airport dots</label>
-  </div>
-  <div id="hideEmptySection" class="airport-setting">
-    <input type="checkbox" id="hideEmptyAirportDots">
-    <label for="hideEmptyAirportDots">Hide dots with no aircraft in the air</label>
-  </div>
-  <div class="airport-setting">
-    <input type="color" id="defaultAirportColor" value="#ff3b3b">
-    <label for="defaultAirportColor">Default colour (when no group matches)</label>
-  </div>
-
   <h3>Claimed Airports</h3>
   <div class="airport-setting">
     <input type="checkbox" id="doubleRadius">
-    <label for="doubleRadius">Double the radius of claimed airport rings</label>
+    <label for="doubleRadius">Double the radius of claimed airport rings (Alt+1)</label>
   </div>
   <div style="display:flex;gap:6px;margin-bottom:6px;">
     <input type="text" id="claimInput" placeholder="IATA code e.g. LHR" style="flex:1;padding:3px 7px;border:1px solid #ccc;border-radius:4px;font:inherit;text-transform:uppercase;">
@@ -102,6 +88,20 @@
   </div>
   <div id="claimedList" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;"></div>
   <button id="clearClaims" style="display:none;width:100%;padding:3px 8px;margin-bottom:4px;border:1px solid #fca5a5;border-radius:4px;background:none;cursor:pointer;font:inherit;color:#dc2626;font-size:12px;">Clear all claimed airports</button>
+
+  <h3>Filter Airport Dots</h3>
+  <div class="airport-setting">
+    <input type="checkbox" id="showAllAirports">
+    <label for="showAllAirports">Show all airport dots (Alt+3)</label>
+  </div>
+  <div id="hideEmptySection" class="airport-setting">
+    <input type="checkbox" id="hideEmptyAirportDots">
+    <label for="hideEmptyAirportDots">Hide dots with no aircraft in the air</label>
+  </div>
+  <div class="airport-setting">
+    <input type="color" id="defaultAirportColor" value="#ff3b3b">
+    <label for="defaultAirportColor">Default color (when no group matches)</label>
+  </div>
 </div>
 
 <!-- Settings tab -->

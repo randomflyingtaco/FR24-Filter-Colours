@@ -96,7 +96,17 @@ document.getElementById('defaultAirportColor').addEventListener('input', e => {
   syncSet({ defaultAirportColor: e.target.value });
 });
 document.getElementById('doubleRadius').addEventListener('change', e => {
-  chrome.storage.sync.set({ doubleRadius: e.target.checked });
+  syncSet({ doubleRadius: e.target.checked });
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'sync' || !('doubleRadius' in changes)) return;
+  document.getElementById('doubleRadius').checked = !!changes.doubleRadius.newValue;
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'sync' || !('showAllAirports' in changes)) return;
+  document.getElementById('showAllAirports').checked = !!changes.showAllAirports.newValue;
 });
 
 function save() {

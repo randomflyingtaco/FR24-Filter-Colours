@@ -23,6 +23,34 @@ chrome.tabs.onRemoved.addListener(tabId => {
   if (tabId === designatedTabId) designatedTabId = null;
 });
 
+function toggleDoubleRadius() {
+  chrome.storage.sync.get({ doubleRadius: false }, ({ doubleRadius }) => {
+    chrome.storage.sync.set({ doubleRadius: !doubleRadius }, () => {
+      if (chrome.runtime.lastError) {
+        console.warn('[FR24FC] failed to toggle doubleRadius:', chrome.runtime.lastError.message);
+      }
+    });
+  });
+}
+
+chrome.commands.onCommand.addListener(command => {
+  if (command === 'toggle-double-radius') toggleDoubleRadius();
+});
+
+function toggleAirportMarkers() {
+  chrome.storage.sync.get({ showAllAirports: false }, ({ showAllAirports }) => {
+    chrome.storage.sync.set({ showAllAirports: !showAllAirports }, () => {
+      if (chrome.runtime.lastError) {
+        console.warn('[FR24FC] failed to toggle showAllAirports:', chrome.runtime.lastError.message);
+      }
+    });
+  });
+}
+
+chrome.commands.onCommand.addListener(command => {
+  if (command === 'toggle-airport-markers') toggleAirportMarkers();
+});
+
 function mtFetch(path, opts = {}) {
   return _configLoaded.then(() => {
     if (!_url) return null; // no server configured — callers check for null

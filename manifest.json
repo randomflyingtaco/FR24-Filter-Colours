@@ -25,6 +25,22 @@
       "128": "icon128.png"
     }
   },
+  "commands": {
+    "toggle-double-radius": {
+      "suggested_key": {
+        "default": "Alt+1",
+        "mac": "Alt+1"
+      },
+      "description": "Toggle the radar extender"
+    },
+    "toggle-airport-markers": {
+      "suggested_key": {
+        "default": "Alt+3",
+        "mac": "Alt+3"
+      },
+      "description": "Toggle the marker dots for uncaught airports"
+    }
+  },
   "web_accessible_resources": [{
     "resources": ["injected.js"],
     "matches": ["https://www.flightradar24.com/*"]
